@@ -2,26 +2,30 @@
 services:
   web:
     build: .
-    command: python app.py
+    command: daphne -b 0.0.0.0 -p 8000 AI_detection_sentence_maker.asgi:application
     volumes:
       - .:/app
     ports:
-      - "5000:5000"
+      - "8000:8000"
     environment:
       - DATABASE_URL=postgresql://myuser:mypassword@db:5432/mydb
       - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
     depends_on:
       - db
       - redis
 
   celery_worker:
     build: .
-    command: celery -A tasks.celery worker --loglevel=info
+    command: celery -A AI_detection_sentence_maker worker --loglevel=info
     volumes:
       - .:/app
     environment:
       - DATABASE_URL=postgresql://myuser:mypassword@db:5432/mydb
       - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
     depends_on:
       - db
       - redis
@@ -34,6 +38,7 @@ services:
       - POSTGRES_USER=myuser
       - POSTGRES_PASSWORD=mypassword
       - POSTGRES_DB=mydb
+
     ports:
       - "5432:5432"
 
